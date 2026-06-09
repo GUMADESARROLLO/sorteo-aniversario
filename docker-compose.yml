@@ -1,6 +1,6 @@
 services:
   app:
-    container_name: cn-fleetfuel-app
+    container_name: cn-sorteo-aniversario
     build:
       context: .
       dockerfile: Dockerfile
