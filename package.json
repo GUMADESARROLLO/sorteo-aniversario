@@ -5,13 +5,16 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "start": "node dist/server/entry.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/node": "^10.1.4",
     "@tailwindcss/postcss": "^4.3.0",
     "astro": "^6.0.0",
     "canvas-confetti": "^1.9.4",
+    "mssql": "^12.5.5",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.0"
   },

@@ -44,10 +44,10 @@ import WinnerModal from "../components/WinnerModal.astro";
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-          <DrumReel label="SERIE" id={1} min={1} max={60} />
-          <DrumReel label="CENTENA" id={2} min={0} max={9} />
-          <DrumReel label="DECENA" id={3} min={0} max={9} />
-          <DrumReel label="UNIDAD" id={4} min={0} max={9} />
+          <DrumReel id={1} min={1} max={60} />
+          <DrumReel id={2} min={0} max={9} />
+          <DrumReel id={3} min={0} max={9} />
+          <DrumReel id={4} min={0} max={9} />
         </div>
 
         <div
@@ -200,6 +200,8 @@ import WinnerModal from "../components/WinnerModal.astro";
     const modalWinnerNumber = document.getElementById("modalWinnerNumber");
     const modalCloseBtn = document.getElementById("modalCloseBtn");
     const searchingIcon = document.getElementById("searchingIcon");
+    const modalCustomerName = document.getElementById("modalCustomerName");
+    const modalInvoiceNumber = document.getElementById("modalInvoiceNumber");
 
     let isSpinning = false;
     let attempt = 1;
@@ -255,6 +257,19 @@ import WinnerModal from "../components/WinnerModal.astro";
                 spinBtn.disabled = true;
                 if (spinBtnText) spinBtnText.innerText = "Sorteo Finalizado";
                 if (searchingIcon) searchingIcon.style.display = "inline-block";
+
+                fetch(`/api/winner?numero=${finalNumber}`)
+                  .then((r) => r.json())
+                  .then((data) => {
+                    const texto = data.cliente ? data.cliente : "NUMERO NO ASIGNADO";
+                    if (modalCustomerName) modalCustomerName.innerText = texto;
+                    if (modalInvoiceNumber) modalInvoiceNumber.innerText = texto;
+                  })
+                  .catch(() => {
+                    const texto = "NUMERO NO ASIGNADO";
+                    if (modalCustomerName) modalCustomerName.innerText = texto;
+                    if (modalInvoiceNumber) modalInvoiceNumber.innerText = texto;
+                  });
 
                 setTimeout(() => {
                   if (searchingIcon) searchingIcon.style.display = "none";

@@ -1,21 +1,17 @@
 ---
 interface Props {
-  label: string;
   id: number;
   min: number;
   max: number;
 }
 
-const { label, id, min, max } = Astro.props;
+const { id, min, max } = Astro.props;
 ---
 
 <div
   class="glass p-6 rounded-xl flex flex-col items-center border-t-2 border-t-primary"
   id={`card-${id}`}
 >
-  <span class="font-mono text-white/50 text-xs mb-6 tracking-widest font-semibold uppercase text-center w-full">
-    {label}
-  </span>
   <div
     class="w-full flex items-center justify-center border-y border-white/10 rounded-lg"
     style="height: 96px"
