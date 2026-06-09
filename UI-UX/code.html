@@ -1,0 +1,358 @@
+<!DOCTYPE html><html class="dark" lang="es" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Gran Sorteo de Carro - Digital Tombola</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&amp;family=Hanken+Grotesk:wght@400;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary": "#0091ca",
+                    "on-primary": "#ffffff",
+                    "primary-container": "rgba(0, 145, 202, 0.2)",
+                    "on-primary-container": "#ffffff",
+                    "secondary": "#4c626b",
+                    "on-secondary": "#ffffff",
+                    "background": "#050a0f",
+                    "on-background": "#fbf8ff",
+                    "surface": "rgba(255, 255, 255, 0.05)",
+                    "on-surface": "#ffffff",
+                    "outline": "rgba(255, 255, 255, 0.15)",
+                    "outline-variant": "rgba(255, 255, 255, 0.1)"
+            },
+            "borderRadius": {
+                    "DEFAULT": "4px",
+                    "lg": "8px",
+                    "xl": "16px",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "section-gap-mobile": "48px",
+                    "base": "8px",
+                    "grid-gutter": "20px",
+                    "section-gap-desktop": "80px",
+                    "grid-margin": "24px",
+                    "container-max": "1400px"
+            },
+            "fontFamily": {
+                    "display-hero-mobile": ["Barlow Condensed"],
+                    "body-md": ["Hanken Grotesk"],
+                    "result-number": ["Space Grotesk"],
+                    "headline-lg-mobile": ["Barlow Condensed"],
+                    "label-caps": ["Space Grotesk"],
+                    "headline-lg": ["Barlow Condensed"],
+                    "display-hero": ["Barlow Condensed"],
+                    "body-lg": ["Hanken Grotesk"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .drum-container {
+            perspective: 1000px;
+            height: 160px;
+            overflow: hidden;
+            mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
+        }
+
+        .drum-reel {
+            display: flex;
+            flex-direction: column;
+            transition: transform 3s cubic-bezier(0.15, 0, 0.15, 1);
+        }
+
+        .spinning {
+            animation: spin-continuous 0.2s linear infinite;
+        }
+
+        @keyframes spin-continuous {
+            from { transform: translateY(0); }
+            to { transform: translateY(-33.333%); }
+        }
+
+        @keyframes drum-stop-flash {
+            0% { background-color: rgba(0, 145, 202, 0.3); transform: scale(1.02); }
+            100% { background-color: transparent; transform: scale(1); }
+        }
+
+        .stop-effect {
+            animation: drum-stop-flash 0.4s ease-out;
+        }
+
+        .premium-glow {
+            box-shadow: 0 0 40px -10px rgba(0, 145, 202, 0.4);
+        }
+
+        .firework {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .bg-overlay {
+            background: linear-gradient(to right, rgba(5, 10, 15, 0.9) 0%, rgba(5, 10, 15, 0.5) 50%, rgba(5, 10, 15, 0.9) 100%),
+                        linear-gradient(to bottom, rgba(5, 10, 15, 0.7) 0%, rgba(5, 10, 15, 0.3) 100%);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen selection:bg-primary-container overflow-x-hidden">
+<div class="fixed inset-0 z-0">
+<img alt="Toyota Raize 2026 background" class="w-full h-full object-cover object-center" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpmBDV84HYXWyuQgXAq5BonVuggbrVsVRo7YYc5ISxZyHS4P1ealgDYIkZTKo0Tcvr81Lf5PAcW5ka6ZBCR0-pNpkmVcz-p3a4E2LNQ2U_smHj5mlFaelklSnuUegEBePMNO3QmntIXoDyXSGwKtndesBAyuJ-DRzgYz9w5EFncvvaE6puuV6mZ1_u1tlVhzgyPtR9p28rc1mXKWJBBBPKfPgjuDAA7GTeuVVhtWfx6sVsO5BSZx0PSoskBgdfwf5ZfDLuer_SQPc">
+<div class="absolute inset-0 bg-overlay"></div>
+</div>
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-grid-margin py-6 md:px-section-gap-desktop">
+<div class="flex items-center gap-4">
+<h1 class="font-display-hero-mobile text-2xl md:text-3xl text-white font-bold uppercase tracking-widest border-l-4 border-primary pl-4">Gran Sorteo <span class="text-primary">Raize</span></h1>
+</div>
+<div class="flex items-center gap-4 md:gap-6">
+<button class="text-white/70 hover:text-white transition-colors duration-200">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-white/70 hover:text-white transition-colors duration-200">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<main class="relative z-10 pt-24 pb-12 px-grid-margin max-w-container-max mx-auto min-h-screen flex items-center">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full items-start">
+<!-- Left: Sorteo Section (65%) -->
+<section class="lg:col-span-8 flex flex-col justify-center min-h-[70vh]">
+<div class="mb-10">
+<p class="font-label-caps text-primary mb-3 uppercase tracking-widest text-sm">Transmisión en Vivo</p>
+<h2 class="font-display-hero-mobile text-4xl md:text-5xl text-white font-bold">Panel de Selección</h2>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-4 mb-12">
+<!-- Drum 1: Serie -->
+<div class="glass-card p-6 rounded-xl flex flex-col items-center border-t-2 border-t-primary" id="card-1">
+<span class="font-label-caps text-white/50 text-xs mb-6 tracking-widest">SERIE</span>
+<div class="drum-container w-full relative flex items-center justify-center flex-col">
+<div class="drum-reel flex flex-col items-center gap-2 justify-center" id="reel-1"><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="1">01</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="2">02</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="3">03</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="4">04</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="5">05</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="6">06</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="7">07</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="8">08</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="9">09</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="10">10</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="11">11</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="12">12</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="13">13</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="14">14</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="15">15</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="16">16</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="17">17</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="18">18</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="19">19</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="20">20</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="21">21</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="22">22</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="23">23</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="24">24</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="25">25</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="26">26</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="27">27</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="28">28</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="29">29</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="30">30</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="31">31</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="32">32</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="33">33</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="34">34</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="35">35</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="36">36</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="37">37</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="38">38</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="39">39</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="40">40</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="41">41</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="42">42</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="43">43</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="44">44</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="45">45</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="46">46</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="47">47</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="48">48</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="49">49</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="50">50</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="51">51</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="52">52</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="53">53</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="54">54</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="55">55</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="56">56</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="57">57</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="58">58</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="59">59</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="60">60</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="1">01</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="2">02</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="3">03</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="4">04</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="5">05</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="6">06</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="7">07</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="8">08</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="9">09</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="10">10</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="11">11</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="12">12</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="13">13</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="14">14</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="15">15</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="16">16</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="17">17</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="18">18</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="19">19</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="20">20</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="21">21</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="22">22</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="23">23</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="24">24</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="25">25</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="26">26</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="27">27</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="28">28</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="29">29</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="30">30</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="31">31</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="32">32</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="33">33</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="34">34</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="35">35</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="36">36</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="37">37</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="38">38</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="39">39</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="40">40</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="41">41</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="42">42</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="43">43</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="44">44</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="45">45</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="46">46</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="47">47</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="48">48</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="49">49</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="50">50</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="51">51</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="52">52</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="53">53</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="54">54</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="55">55</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="56">56</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="57">57</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="58">58</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="59">59</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="60">60</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="1">01</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="2">02</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="3">03</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="4">04</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="5">05</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="6">06</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="7">07</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="8">08</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="9">09</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="10">10</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="11">11</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="12">12</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="13">13</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="14">14</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="15">15</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="16">16</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="17">17</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="18">18</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="19">19</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="20">20</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="21">21</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="22">22</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="23">23</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="24">24</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="25">25</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="26">26</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="27">27</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="28">28</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="29">29</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="30">30</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="31">31</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="32">32</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="33">33</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="34">34</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="35">35</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="36">36</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="37">37</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="38">38</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="39">39</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="40">40</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="41">41</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="42">42</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="43">43</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="44">44</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="45">45</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="46">46</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="47">47</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="48">48</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="49">49</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="50">50</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="51">51</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="52">52</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="53">53</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="54">54</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="55">55</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="56">56</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="57">57</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="58">58</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="59">59</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="60">60</div></div>
+<div class="absolute inset-0 border-y border-white/10 pointer-events-none top-1/2 -translate-y-1/2 bg-white/5 flex items-center justify-center" style="height: 64px;"></div>
+</div>
+</div>
+<!-- Drum 2: Centena -->
+<div class="glass-card p-6 rounded-xl flex flex-col items-center border-t-2 border-t-primary" id="card-2">
+<span class="font-label-caps text-white/50 text-xs mb-6 tracking-widest">CENTENA</span>
+<div class="drum-container w-full relative flex items-center justify-center flex-col">
+<div class="drum-reel flex flex-col items-center gap-2 justify-center" id="reel-2"><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="0">0</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="1">1</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="2">2</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="3">3</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="4">4</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="5">5</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="6">6</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="7">7</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="8">8</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="9">9</div></div>
+<div class="absolute inset-0 border-y border-white/10 pointer-events-none top-1/2 -translate-y-1/2 bg-white/5 flex items-center justify-center" style="height: 64px;"></div>
+</div>
+</div>
+<!-- Drum 3: Decena -->
+<div class="glass-card p-6 rounded-xl flex flex-col items-center border-t-2 border-t-primary" id="card-3">
+<span class="font-label-caps text-white/50 text-xs mb-6 tracking-widest">DECENA</span>
+<div class="drum-container w-full relative flex items-center justify-center flex-col">
+<div class="drum-reel flex flex-col items-center gap-2 justify-center" id="reel-3"><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="0">0</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="1">1</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="2">2</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="3">3</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="4">4</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="5">5</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="6">6</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="7">7</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="8">8</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="9">9</div></div>
+<div class="absolute inset-0 border-y border-white/10 pointer-events-none top-1/2 -translate-y-1/2 bg-white/5 flex items-center justify-center" style="height: 64px;"></div>
+</div>
+</div>
+<!-- Drum 4: Unidad -->
+<div class="glass-card p-6 rounded-xl flex flex-col items-center border-t-2 border-t-primary" id="card-4">
+<span class="font-label-caps text-white/50 text-xs mb-6 tracking-widest">UNIDAD</span>
+<div class="drum-container w-full relative flex items-center justify-center flex-col">
+<div class="drum-reel flex flex-col items-center gap-2 justify-center" id="reel-4"><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="0">0</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="1">1</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="2">2</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="3">3</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="4">4</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="5">5</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="6">6</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="7">7</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="8">8</div><div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="9">9</div></div>
+<div class="absolute inset-0 border-y border-white/10 pointer-events-none top-1/2 -translate-y-1/2 bg-white/5 flex items-center justify-center" style="height: 64px;"></div>
+</div>
+</div>
+</div>
+<div class="flex flex-col md:flex-row items-center gap-8 md:justify-center">
+<button class="group relative px-12 py-5 bg-primary text-white font-display-hero-mobile text-xl md:text-2xl uppercase tracking-widest rounded-lg premium-glow hover:bg-primary/90 active:scale-95 transition-all duration-300 w-full md:w-auto" id="spinBtn">
+<span class="relative z-10">¡Iniciar Giro Ahora!</span>
+</button>
+<div class="hidden opacity-0 transform translate-x-4 transition-all duration-700 glass-card px-8 py-6 rounded-xl border-l-4 border-l-primary flex items-center gap-6" id="winnerDisplay">
+<div class="text-left">
+<p class="font-label-caps text-primary text-xs font-bold tracking-widest mb-1 uppercase">Resultado Final</p>
+<div class="font-display-hero-mobile text-4xl md:text-5xl text-white tracking-tighter" id="finalNumber">00 - 000</div>
+</div>
+<div class="h-10 w-px bg-white/10"></div>
+<span class="material-symbols-outlined text-primary text-4xl animate-pulse">verified_user</span>
+</div>
+</div>
+</section>
+<!-- Right: Winners Section (35%) -->
+<aside class="lg:col-span-4 space-y-6">
+<div class="glass-card rounded-2xl overflow-hidden p-8 border border-white/10">
+<h3 class="font-label-caps text-white text-sm mb-8 tracking-[0.2em] opacity-60 uppercase border-b border-white/10 pb-4">Cuadro de Honor</h3>
+<div class="space-y-8">
+<!-- First Place -->
+<div class="relative p-6 rounded-xl bg-primary/20 border border-primary/30 premium-glow">
+<div class="absolute -top-4 right-6 bg-primary px-3 py-1 rounded text-[10px] font-bold tracking-tighter uppercase text-white">Toyota Raize 2026</div>
+<span class="font-label-caps text-primary text-xs font-bold mb-2 block tracking-widest">PRIMER LUGAR</span>
+<div class="flex flex-col gap-1">
+<h4 class="font-display-hero-mobile text-4xl md:text-5xl text-white font-bold" id="winner1">081234</h4>
+<p class="text-white/60 font-body-md text-sm mt-2">Premio Mayor: Toyota Raize 2026</p>
+</div>
+</div>
+<!-- Second/Third Places -->
+<div class="grid grid-cols-1 gap-4">
+<div class="glass-card p-5 rounded-xl border-l-2 border-l-white/40">
+<span class="font-label-caps text-white/50 text-[10px] font-bold mb-2 block tracking-widest">SEGUNDO LUGAR</span>
+<div class="flex justify-between items-end">
+<h4 class="font-display-hero-mobile text-2xl text-white font-bold">081234</h4>
+<span class="text-white/40 text-[10px] font-bold uppercase">1 Unidad</span>
+</div>
+</div>
+<div class="glass-card p-5 rounded-xl border-l-2 border-l-white/40">
+<span class="font-label-caps text-white/50 text-[10px] font-bold mb-2 block tracking-widest">TERCER LUGAR</span>
+<div class="flex justify-between items-end">
+<h4 class="font-display-hero-mobile text-2xl text-white font-bold">156789</h4>
+<span class="text-white/40 text-[10px] font-bold uppercase">1 Unidad</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-12 p-4 bg-white/5 rounded-lg border border-white/5 flex items-center gap-3">
+<span class="material-symbols-outlined text-primary/70 text-sm">security</span>
+<p class="text-[10px] text-white/40 leading-relaxed font-body-md uppercase tracking-wider">Sistema de sorteo certificado bajo estándares internacionales de transparencia y seguridad digital.</p>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<script>
+    const reels = {
+        1: { id: 'reel-1', min: 1, max: 60, current: 0 },
+        2: { id: 'reel-2', min: 0, max: 9, current: 0 },
+        3: { id: 'reel-3', min: 0, max: 9, current: 0 },
+        4: { id: 'reel-4', min: 0, max: 9, current: 0 }
+    };
+
+    const itemHeight = 64 + 8; // h-16 (64px) + gap-2 (8px)
+
+    Object.keys(reels).forEach(key => {
+        const reel = document.getElementById(reels[key].id);
+        const { min, max } = reels[key];
+        let html = '';
+        for (let i = 0; i < 3; i++) {
+            for (let j = min; j <= max; j++) {
+                const num = j.toString().padStart(2, '0');
+                html += `<div class="font-display-hero-mobile text-3xl text-white/20 py-2 h-16 flex items-center justify-center transition-all duration-300" data-val="${j}">${num}</div>`;
+            }
+        }
+        reel.innerHTML = html;
+    });
+
+    const spinBtn = document.getElementById('spinBtn');
+    const winnerDisplay = document.getElementById('winnerDisplay');
+    const finalNumberText = document.getElementById('finalNumber');
+    const winner1Text = document.getElementById('winner1');
+
+    let isSpinning = false;
+
+    function createFirework(x, y) {
+        const colors = ['#0091ca', '#ffffff', '#ffd700'];
+        for (let i = 0; i < 20; i++) {
+            const fw = document.createElement('div');
+            fw.className = 'firework';
+            fw.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            fw.style.left = x + 'px';
+            fw.style.top = y + 'px';
+            document.body.appendChild(fw);
+
+            const angle = Math.random() * Math.PI * 2;
+            const dist = 40 + Math.random() * 100;
+            const tx = Math.cos(angle) * dist;
+            const ty = Math.sin(angle) * dist;
+
+            fw.animate([
+                { transform: 'translate(0, 0)', opacity: 1 },
+                { transform: `translate(${tx}px, ${ty}px)`, opacity: 0 }
+            ], {
+                duration: 1000 + Math.random() * 400,
+                easing: 'cubic-bezier(0.1, 0.9, 0.4, 1)'
+            }).onfinish = () => fw.remove();
+        }
+    }
+
+    spinBtn.addEventListener('click', () => {
+        if (isSpinning) return;
+        isSpinning = true;
+        spinBtn.disabled = true;
+        spinBtn.classList.add('opacity-50');
+        winnerDisplay.classList.add('hidden', 'opacity-0', 'translate-x-4');
+
+        document.querySelectorAll('.drum-reel div').forEach(item => {
+            item.classList.remove('text-primary', 'scale-110', 'font-bold');
+            item.classList.add('text-white/20');
+        });
+
+        Object.keys(reels).forEach(key => {
+            const reel = document.getElementById(reels[key].id);
+            reel.classList.add('spinning');
+        });
+
+        const result = {
+            serie: (Math.floor(Math.random() * 60) + 1).toString().padStart(2, '0'),
+            centena: Math.floor(Math.random() * 10),
+            decena: Math.floor(Math.random() * 10),
+            unidad: Math.floor(Math.random() * 10)
+        };
+
+        const resultsArray = [result.serie, result.centena, result.decena, result.unidad];
+
+        [1, 2, 3, 4].forEach((key, index) => {
+            const duration = 1800 + (Math.random() * 800) + (index * 400);
+            
+            setTimeout(() => {
+                const reel = document.getElementById(reels[key].id);
+                const card = document.getElementById(`card-${key}`);
+                reel.classList.remove('spinning');
+                
+                const finalVal = parseInt(resultsArray[index]);
+                const count = (reels[key].max - reels[key].min + 1);
+                const offset = count * itemHeight + (finalVal - reels[key].min) * itemHeight;
+                
+                reel.style.transition = 'transform 1.5s cubic-bezier(0.15, 0, 0.15, 1)';
+                reel.style.transform = `translateY(-${offset}px)`;
+
+                const items = reel.querySelectorAll('div');
+                const winnerItemIndex = count + (finalVal - reels[key].min);
+                const winnerItem = items[winnerItemIndex];
+                
+                setTimeout(() => {
+                    winnerItem.classList.replace('text-white/20', 'text-primary');
+                    winnerItem.classList.add('scale-110', 'font-bold');
+                    card.classList.add('stop-effect');
+                    setTimeout(() => card.classList.remove('stop-effect'), 400);
+
+                    if (index === 3) {
+                        isSpinning = false;
+                        spinBtn.disabled = false;
+                        spinBtn.classList.remove('opacity-50');
+                        const finalStr = `Nº ${result.serie} - ${result.centena}${result.decena}${result.unidad}`;
+                        finalNumberText.innerText = finalStr.replace('Nº ', '');
+                        winner1Text.innerText = finalStr;
+
+                        setTimeout(() => {
+                            winnerDisplay.classList.remove('hidden');
+                            setTimeout(() => {
+                                winnerDisplay.classList.remove('opacity-0', 'translate-x-4');
+                                const rect = winnerDisplay.getBoundingClientRect();
+                                for(let i=0; i<8; i++) {
+                                    setTimeout(() => createFirework(rect.left + Math.random() * rect.width, rect.top + Math.random() * rect.height), i*200);
+                                }
+                            }, 50);
+                        }, 500);
+                    }
+                }, 1500);
+            }, duration);
+        });
+    });
+</script>
+
+
+</body></html>
