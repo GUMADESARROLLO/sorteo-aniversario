@@ -1,0 +1,17 @@
+services:
+  app:
+    container_name: cn-fleetfuel-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '8192:4321'
+    environment:
+      HOST: '0.0.0.0'
+      PORT: '4321'
+      DB_SQLSRV_HOST: ${DB_SQLSRV_HOST:-localhost}
+      DB_SQLSRV_PORT: ${DB_SQLSRV_PORT:-1433}
+      DB_SQLSRV_DATABASE: ${DB_SQLSRV_DATABASE:-cartera_cobro}
+      DB_SQLSRV_USERNAME: ${DB_SQLSRV_USERNAME:-sa}
+      DB_SQLSRV_PASSWORD: ${DB_SQLSRV_PASSWORD:-cartera_cobro}
+    restart: unless-stopped
