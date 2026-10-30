@@ -1,0 +1,18 @@
+---
+import { EMPRESA, CONTACTO } from "../config/sorteo";
+---
+
+<footer class="border-t border-white/20">
+  <div class="container-x flex flex-wrap items-center justify-between gap-x-7 gap-y-2.5 pt-2 pb-1.5 text-[13px] text-on-royal-soft">
+    <p class="m-0"><strong class="text-white font-bold">{EMPRESA}</strong> · Supliendo salud desde hace 20 años</p>
+    <ul class="foot-links m-0 p-0 list-none flex flex-wrap gap-y-1.5">
+      <li>{CONTACTO.web}</li>
+      <li>Teléfono {CONTACTO.telefono}</li>
+      <li>{CONTACTO.legal}</li>
+    </ul>
+  </div>
+  <svg class="block w-full h-[18px]" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 34 C 400 30, 900 20, 1440 4" fill="none" stroke="#29b6e8" stroke-width="3"></path>
+    <path d="M200 40 C 600 34, 1000 26, 1440 14" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.85"></path>
+  </svg>
+</footer>

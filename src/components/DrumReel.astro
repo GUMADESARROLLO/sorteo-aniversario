@@ -1,24 +1,18 @@
 ---
+// Rodillo del odómetro: la tira trae los valores tres veces para girar sin cortes
 interface Props {
-  id: number;
+  name: string;
   min: number;
   max: number;
 }
 
-const { id, min, max } = Astro.props;
+const { name, min, max } = Astro.props;
+const values = Array.from({ length: max - min + 1 }, (_, k) => String(min + k).padStart(max >= 10 ? 2 : 1, "0"));
+const strip = [...values, ...values, ...values];
 ---
 
-<div
-  class="glass p-6 rounded-xl flex flex-col items-center border-t-2 border-t-primary"
-  id={`card-${id}`}
->
-  <div
-    class="w-full flex items-center justify-center border-y border-white/10 rounded-lg"
-    style="height: 96px"
-  >
-    <span
-      id={`display-${id}`}
-      class="font-display text-5xl text-white/40"
-    >{max >= 10 ? "00" : "0"}</span>
+<div class="wheel is-idle" data-wheel={name} data-min={min}>
+  <div class="strip" aria-hidden="true">
+    {strip.map((v) => <div class="digit">{v}</div>)}
   </div>
 </div>

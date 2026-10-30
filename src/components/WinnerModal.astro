@@ -1,68 +1,47 @@
 ---
-
+import { PREMIO, EMPRESA, ANIVERSARIO } from "../config/sorteo";
+// <dialog> nativo: showModal() ya atrapa el foco, vuelve inerte el fondo y cierra con Esc
 ---
 
-<div
-  id="winnerModal"
-  class="fixed inset-0 z-[100] hidden items-center justify-center"
->
-  <div class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+<dialog id="winnerDialog" class="winner-dialog" aria-labelledby="winTitle">
+  <canvas id="confetti" class="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="winnerSheet" class="sheet">
+    <p class="m-0 mb-2.5 text-cyan-ink text-sm font-bold tracking-[0.14em] uppercase">
+      Ganador del {PREMIO} · {ANIVERSARIO} {EMPRESA}
+    </p>
+    <h2 id="winTitle" class="m-0 text-navy font-display font-black text-[28px] leading-tight tracking-[-0.02em]">
+      Número ganador
+    </h2>
+    <p id="winNum" class="win-num">00000</p>
 
-  <div class="relative z-10 flex items-center justify-center min-h-dvh w-full p-4">
-    <div class="glass max-w-lg w-full rounded-2xl p-8 md:p-12 text-center animate-fade-in-up">
-      <p
-        class="font-mono text-gold text-sm tracking-[0.3em] uppercase mb-2 font-semibold"
-      >
-        &#10026; Felicidades &#10026;
-      </p>
-      <h2
-        class="font-display text-3xl md:text-4xl text-white font-bold mb-6"
-      >
-        N&uacute;mero Ganador
-      </h2>
-
-      <div
-        class="font-display text-7xl md:text-8xl text-gold font-bold winner-glow mb-10 py-6 border-y border-gold/30"
-        id="modalWinnerNumber"
-      >
-        00000
+    <p id="winLoading" class="inline-flex items-center gap-3 py-4 text-lg text-ink-soft" role="status">
+      <span class="spinner" aria-hidden="true"></span>Consultando cliente…
+    </p>
+    <dl id="winFound" class="m-0 grid gap-3.5 text-left" hidden>
+      <div class="pb-2.5 border-b border-line">
+        <dt class="text-[13px] font-bold tracking-[0.1em] uppercase text-ink-soft">Cliente</dt>
+        <dd id="winCliente" class="m-0 mt-0.5 text-[22px] font-bold text-ink break-words">—</dd>
+        <dd id="winCodigo" class="m-0 text-sm font-semibold text-ink-soft"></dd>
       </div>
-
-      <div class="space-y-5 text-left">
-        <div>
-          <label
-            class="font-mono text-white/40 text-xs tracking-widest uppercase mb-1 block"
-          >
-            Nombre del Cliente
-          </label>
-          <p
-            class="font-body text-white text-xl border-b border-white/10 pb-2"
-            id="modalCustomerName"
-          >
-            —
-          </p>
-        </div>
-        <div>
-          <label
-            class="font-mono text-white/40 text-xs tracking-widest uppercase mb-1 block"
-          >
-            N&uacute;mero de Factura
-          </label>
-          <p
-            class="font-body text-white text-xl border-b border-white/10 pb-2"
-            id="modalInvoiceNumber"
-          >
-            —
-          </p>
-        </div>
+      <div class="pb-2.5 border-b border-line">
+        <dt class="text-[13px] font-bold tracking-[0.1em] uppercase text-ink-soft">Dirección</dt>
+        <dd id="winDireccion" class="m-0 mt-0.5 text-[17px] font-semibold text-ink break-words">—</dd>
       </div>
+      <div class="pb-2.5 border-b border-line">
+        <dt class="text-[13px] font-bold tracking-[0.1em] uppercase text-ink-soft">Factura</dt>
+        <dd id="winFactura" class="m-0 mt-0.5 text-[22px] font-bold text-ink break-words">—</dd>
+      </div>
+    </dl>
+    <p id="winNone" class="m-0 p-4 rounded-[14px] bg-mist text-[17px]" hidden>
+      Este número no está asignado a ningún cliente.
+    </p>
+    <p id="winError" class="m-0 p-4 rounded-[14px] bg-[#fdecee] text-danger font-semibold text-[17px]" role="alert" hidden>
+      No se pudo consultar la base de datos. El número ganador ya quedó registrado; intente la consulta de nuevo.
+    </p>
 
-      <button
-        id="modalCloseBtn"
-        class="mt-10 px-10 py-3 bg-white/10 hover:bg-white/20 text-white font-display text-lg uppercase tracking-widest rounded-lg transition-all duration-200 cursor-pointer"
-      >
-        Cerrar
-      </button>
+    <div class="flex flex-wrap justify-center gap-3 mt-6 pb-1.5">
+      <button id="retryBtn" type="button" class="btn btn-royal" hidden>Reintentar consulta</button>
+      <button id="closeBtn" type="button" class="btn btn-line">Cerrar</button>
     </div>
   </div>
-</div>
+</dialog>

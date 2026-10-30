@@ -1,358 +1,51 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Header from "../components/Header.astro";
-import DrumReel from "../components/DrumReel.astro";
-import SpinButton from "../components/SpinButton.astro";
-import WinnerDisplay from "../components/WinnerDisplay.astro";
+import Hero from "../components/Hero.astro";
+import BandWaves from "../components/BandWaves.astro";
+import WinnerBanner from "../components/WinnerBanner.astro";
+import Odometer from "../components/Odometer.astro";
+import DrawControls from "../components/DrawControls.astro";
 import HonorBoard from "../components/HonorBoard.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 import WinnerModal from "../components/WinnerModal.astro";
 ---
 
 <Layout>
-  <div class="fixed inset-0 z-0">
-    <img
-      alt="Toyota Raize 2026 background"
-      class="w-full h-full object-cover object-center"
-      src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpmBDV84HYXWyuQgXAq5BonVuggbrVsVRo7YYc5ISxZyHS4P1ealgDYIkZTKo0Tcvr81Lf5PAcW5ka6ZBCR0-pNpkmVcz-p3a4E2LNQ2U_smHj5mlFaelklSnuUegEBePMNO3QmntIXoDyXSGwKtndesBAyuJ-DRzgYz9w5EFncvvaE6puuV6mZ1_u1tlVhzgyPtR9p28rc1mXKWJBBBPKfPgjuDAA7GTeuVVhtWfx6sVsO5BSZx0PSoskBgdfwf5ZfDLuer_SQPc"
-    />
-    <div class="absolute inset-0 bg-overlay"></div>
-  </div>
-
   <Header />
 
-  <main
-    class="relative z-10 pt-24 pb-12 px-grid-margin max-w-container-max mx-auto min-h-dvh flex items-center"
-  >
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full items-start">
-      <section class="lg:col-span-8 flex flex-col justify-center min-h-[70vh]">
-        <div class="mb-10">
-          <p
-            class="font-mono text-primary mb-3 tracking-widest text-sm font-semibold uppercase"
+  <main class="flex-1 flex flex-col">
+    <Hero />
+
+    <div class="band flex-1 flex flex-col">
+      <BandWaves />
+
+      <div
+        class="container-x flex-1 grid grid-cols-1 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,1fr)] content-center items-center gap-[clamp(18px,3vw,40px)] pt-0.5 pb-[clamp(10px,2vh,24px)]"
+      >
+        <WinnerBanner />
+
+        <section aria-labelledby="accionesTitulo">
+          <h2
+            id="accionesTitulo"
+            class="m-0 mb-[clamp(10px,1.8vh,18px)] font-display font-extrabold text-white text-[clamp(20px,3.2vh,30px)] leading-tight tracking-[-0.01em]"
           >
-            Transmisión en Vivo
-          </p>
-          <div class="flex items-center justify-between w-full">
-            <h2 class="font-display text-4xl md:text-5xl text-white font-bold">
-              Panel de Selección
-            </h2>
-            <span
-              id="searchingIcon"
-              class="material-symbols-outlined text-gold text-3xl animate-pulse"
-              style="display: none"
-            >search</span>
-          </div>
-        </div>
+            Acciones Generadas
+          </h2>
+          <Odometer />
+          <DrawControls />
+        </section>
 
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-          <DrumReel id={1} min={1} max={60} />
-          <DrumReel id={2} min={0} max={9} />
-          <DrumReel id={3} min={0} max={9} />
-          <DrumReel id={4} min={0} max={9} />
-        </div>
+        <HonorBoard />
+      </div>
 
-        <div
-          class="flex flex-col md:flex-row items-center gap-8 md:justify-center"
-        >
-          <SpinButton />
-          <button
-            id="resetBtn"
-            class="px-8 py-5 bg-white/10 hover:bg-white/20 text-white/70 hover:text-white font-display text-lg uppercase tracking-widest rounded-lg transition-all duration-300 w-full md:w-auto cursor-pointer"
-          >
-            Reset
-          </button>
-          <WinnerDisplay />
-        </div>
-      </section>
-
-      <HonorBoard />
+      <SiteFooter />
     </div>
   </main>
-
-  <footer class="relative z-10 text-center py-6 px-grid-margin">
-    <p class="font-body text-xs text-white/30 tracking-wider">
-      &copy; {new Date().getFullYear()} Gran Sorteo Raize. Todos los derechos reservados.
-    </p>
-  </footer>
 
   <WinnerModal />
 
   <script>
-    import confetti from "canvas-confetti";
-
-    const drums = {
-      1: { displayId: "display-1", min: 1, max: 60 },
-      2: { displayId: "display-2", min: 0, max: 9 },
-      3: { displayId: "display-3", min: 0, max: 9 },
-      4: { displayId: "display-4", min: 0, max: 9 },
-    };
-
-    let intervals = {};
-    let celebrationTimer = null;
-    let celebrationRAF = null;
-    let celebrationAlive = false;
-    const currentVals = { 1: 1, 2: 0, 3: 0, 4: 0 };
-
-    function formatVal(val, max) {
-      const s = String(val);
-      return max >= 10 ? s.padStart(2, "0") : s;
-    }
-
-    function rand(min, max) {
-      return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-
-    function startCycle(key) {
-      const d = drums[key];
-      const el = document.getElementById(d.displayId);
-      if (!el) return;
-      if (intervals[key]) clearInterval(intervals[key]);
-      intervals[key] = setInterval(() => {
-        const val = rand(d.min, d.max);
-        currentVals[key] = val;
-        el.innerText = formatVal(val, d.max);
-      }, 80);
-    }
-
-    function stopCycle(key, finalVal, cb) {
-      const d = drums[key];
-      const el = document.getElementById(d.displayId);
-      if (!el) return;
-      if (intervals[key]) clearInterval(intervals[key]);
-
-      const current = currentVals[key];
-      const target = parseInt(finalVal);
-      const range = d.max - d.min + 1;
-
-      let forwardDist = (target - current + range) % range;
-      if (forwardDist === 0) forwardDist = range;
-
-      const steps = [70, 100, 150, 220, 330, 500, 800];
-      let i = 0;
-
-      function approachPos(step) {
-        const t = step / (steps.length + 1);
-        const pos = current + forwardDist * t;
-        return ((Math.round(pos) - d.min) % range + range) % range + d.min;
-      }
-
-      function tick() {
-        if (i < steps.length) {
-          el.innerText = formatVal(approachPos(i + 1), d.max);
-          i++;
-          setTimeout(tick, steps[i - 1]);
-        } else {
-          currentVals[key] = target;
-          el.innerText = formatVal(finalVal, d.max);
-          el.classList.add("text-gold", "scale-110", "font-bold", "winner-glow");
-          if (cb) cb();
-        }
-      }
-      tick();
-    }
-
-    function resetDisplays() {
-      Object.keys(drums).forEach((k) => {
-        const el = document.getElementById(drums[k].displayId);
-        if (el) {
-          el.innerText = "";
-          el.classList.remove("text-gold", "scale-110", "font-bold", "winner-glow");
-        }
-        currentVals[k] = drums[k].min;
-      });
-    }
-
-    function restoreDefaultDisplay(key) {
-      const d = drums[key];
-      const el = document.getElementById(d.displayId);
-      if (el) {
-        el.innerText = d.max >= 10 ? "00" : "0";
-        el.classList.remove("text-gold", "scale-110", "font-bold", "winner-glow");
-      }
-    }
-
-    function resetAll() {
-      stopCelebration();
-      Object.keys(drums).forEach((k) => {
-        currentVals[k] = drums[k].min;
-        restoreDefaultDisplay(parseInt(k));
-      });
-      [winner1Text, winner2Text, winner3Text].forEach((el) => {
-        if (el) el.innerText = "---";
-      });
-      if (modalCustomerName) modalCustomerName.innerText = "—";
-      if (modalInvoiceNumber) modalInvoiceNumber.innerText = "—";
-      if (winnerModal) { winnerModal.classList.add("hidden"); winnerModal.classList.remove("flex"); }
-      attempt = 1;
-      isSpinning = false;
-      spinBtn.disabled = false;
-      spinBtn.classList.remove("opacity-50");
-      if (spinBtnText) spinBtnText.innerText = "Intento 1/3";
-      if (searchingIcon) searchingIcon.style.display = "none";
-    }
-
-    function startCelebration() {
-      celebrationAlive = true;
-      const duration = 10000;
-      const end = Date.now() + duration;
-
-      function randR(min, max) {
-        return Math.random() * (max - min) + min;
-      }
-
-      // --- FIREWORKS: bursts from both sides ---
-      const fireDefaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 150 };
-
-      celebrationTimer = setInterval(() => {
-        if (!celebrationAlive) return clearInterval(celebrationTimer);
-        const left = end - Date.now();
-        if (left <= 0) return clearInterval(celebrationTimer);
-        const count = Math.floor(40 * (left / duration));
-
-        confetti({ ...fireDefaults, particleCount: count, origin: { x: randR(0.1, 0.3), y: randR(-0.1, 0.3) } });
-        confetti({ ...fireDefaults, particleCount: count, origin: { x: randR(0.7, 0.9), y: randR(-0.1, 0.3) } });
-      }, 200);
-
-      // --- SNOW: gentle falling circles + gold flakes ---
-      let skew = 1;
-
-      function snowLoop() {
-        if (!celebrationAlive) return;
-        const left = end - Date.now();
-        if (left <= 0) { celebrationAlive = false; return; }
-
-        skew = Math.max(0.8, skew - 0.001);
-        const ticks = Math.max(200, Math.floor(500 * (left / duration)));
-
-        confetti({
-          particleCount: 2,
-          startVelocity: 0,
-          ticks,
-          origin: { x: Math.random(), y: Math.random() * skew - 0.05 },
-          colors: ["#ffffff", "#ffd700", "#e9c400"],
-          shapes: ["circle"],
-          gravity: randR(0.3, 0.6),
-          scalar: randR(0.3, 1),
-          drift: randR(-0.4, 0.4),
-          zIndex: 150,
-        });
-
-        celebrationRAF = requestAnimationFrame(snowLoop);
-      }
-      snowLoop();
-    }
-
-    function stopCelebration() {
-      celebrationAlive = false;
-      if (celebrationTimer) { clearInterval(celebrationTimer); celebrationTimer = null; }
-      if (celebrationRAF) { cancelAnimationFrame(celebrationRAF); celebrationRAF = null; }
-      confetti.reset?.();
-    }
-
-    const spinBtn = document.getElementById("spinBtn");
-    const spinBtnText = document.getElementById("spinBtnText");
-    const winnerDisplay = document.getElementById("winnerDisplay");
-    const finalNumberText = document.getElementById("finalNumber");
-    const winner1Text = document.getElementById("winner1");
-    const winner2Text = document.getElementById("winner2");
-    const winner3Text = document.getElementById("winner3");
-    const winnerModal = document.getElementById("winnerModal");
-    const modalWinnerNumber = document.getElementById("modalWinnerNumber");
-    const modalCloseBtn = document.getElementById("modalCloseBtn");
-    const searchingIcon = document.getElementById("searchingIcon");
-    const modalCustomerName = document.getElementById("modalCustomerName");
-    const modalInvoiceNumber = document.getElementById("modalInvoiceNumber");
-
-    let isSpinning = false;
-    let attempt = 1;
-
-    function runSpin() {
-      if (isSpinning || attempt > 3) return;
-      isSpinning = true;
-      stopCelebration();
-      spinBtn.disabled = true;
-      spinBtn.classList.add("opacity-50");
-      winnerDisplay?.classList.add("hidden", "opacity-0", "translate-x-4");
-      if (winnerModal) { winnerModal.classList.add("hidden"); winnerModal.classList.remove("flex"); }
-
-      if (searchingIcon) searchingIcon.style.display = "none";
-      resetDisplays();
-      Object.keys(drums).forEach((k) => startCycle(parseInt(k)));
-
-      const result = {
-        serie: (Math.floor(Math.random() * 60) + 1).toString().padStart(2, "0"),
-        centena: Math.floor(Math.random() * 10),
-        decena: Math.floor(Math.random() * 10),
-        unidad: Math.floor(Math.random() * 10),
-      };
-
-      const resultsArray = [result.serie, result.centena, result.decena, result.unidad];
-      const currentAttempt = attempt;
-
-      [1, 2, 3, 4].forEach((key, index) => {
-        const delay = 1800 + Math.random() * 800 + index * 400;
-
-        setTimeout(() => {
-          stopCycle(key, resultsArray[index], () => {
-            if (index === 3) {
-              isSpinning = false;
-              const finalNumber = `${result.serie}${result.centena}${result.decena}${result.unidad}`;
-
-              if (currentAttempt === 1) {
-                if (winner3Text) winner3Text.innerText = finalNumber;
-                attempt = 2;
-                spinBtn.disabled = false;
-                spinBtn.classList.remove("opacity-50");
-                if (spinBtnText) spinBtnText.innerText = "Intento 2/3";
-              } else if (currentAttempt === 2) {
-                if (winner2Text) winner2Text.innerText = finalNumber;
-                attempt = 3;
-                spinBtn.disabled = false;
-                spinBtn.classList.remove("opacity-50");
-                if (spinBtnText) spinBtnText.innerText = "Intento 3/3";
-              } else if (currentAttempt === 3) {
-                if (winner1Text) winner1Text.innerText = finalNumber;
-                if (finalNumberText) finalNumberText.innerText = finalNumber;
-                if (modalWinnerNumber) modalWinnerNumber.innerText = finalNumber;
-                spinBtn.disabled = true;
-                if (spinBtnText) spinBtnText.innerText = "Sorteo Finalizado";
-                if (searchingIcon) searchingIcon.style.display = "inline-block";
-
-                fetch(`/api/winner?numero=${finalNumber}`)
-                  .then((r) => r.json())
-                  .then((data) => {
-                    const texto = data.cliente ? data.cliente : "NUMERO NO ASIGNADO";
-                    if (modalCustomerName) modalCustomerName.innerText = texto;
-                    if (modalInvoiceNumber) modalInvoiceNumber.innerText = texto;
-                  })
-                  .catch(() => {
-                    const texto = "NUMERO NO ASIGNADO";
-                    if (modalCustomerName) modalCustomerName.innerText = texto;
-                    if (modalInvoiceNumber) modalInvoiceNumber.innerText = texto;
-                  });
-
-                setTimeout(() => {
-                  if (searchingIcon) searchingIcon.style.display = "none";
-                  if (winnerModal) { winnerModal.classList.remove("hidden"); winnerModal.classList.add("flex"); }
-                  startCelebration();
-                }, 1200);
-              }
-            }
-          });
-        }, delay);
-      });
-    }
-
-    spinBtn?.addEventListener("click", runSpin);
-
-    const resetBtn = document.getElementById("resetBtn");
-    resetBtn?.addEventListener("click", resetAll);
-
-    function closeModal() {
-      if (winnerModal) { winnerModal.classList.add("hidden"); winnerModal.classList.remove("flex"); }
-      stopCelebration();
-    }
-
-    modalCloseBtn?.addEventListener("click", closeModal);
-    winnerModal?.addEventListener("click", (e) => { if (e.target === winnerModal) closeModal(); });
+    import "../scripts/sorteo";
   </script>
 </Layout>

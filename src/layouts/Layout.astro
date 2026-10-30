@@ -1,22 +1,29 @@
 ---
 import "../styles/global.css";
+import { PREMIO, EMPRESA, ANIVERSARIO } from "../config/sorteo";
+
+const title = `Gran Sorteo ${PREMIO} · ${EMPRESA} ${ANIVERSARIO}`;
 ---
 
 <!doctype html>
-<html class="dark" lang="es">
+<html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gran Sorteo de Carro - Digital Tombola</title>
+    <meta
+      name="description"
+      content={`Tómbola digital del gran sorteo de un ${PREMIO} por los ${ANIVERSARIO} de ${EMPRESA}: tres giros, el tercero gana.`}
+    />
+    <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Hanken+Grotesk:wght@400;600&family=Space+Grotesk:wght@600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body
-    class="bg-background text-on-background font-body min-h-dvh selection:bg-primary-container overflow-x-hidden"
-  >
+  <body class="bg-paper text-ink font-body min-h-dvh flex flex-col overflow-x-hidden">
     <slot />
   </body>
 </html>

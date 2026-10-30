@@ -1,68 +1,410 @@
 @import "tailwindcss";
 
-@theme inline {
-  --color-primary: #0091ca;
-  --color-on-primary: #ffffff;
-  --color-primary-container: rgba(0, 145, 202, 0.2);
-  --color-on-primary-container: #ffffff;
-  --color-secondary: #4c626b;
-  --color-on-secondary: #ffffff;
-  --color-background: #050a0f;
-  --color-on-background: #fbf8ff;
-  --color-surface: rgba(255, 255, 255, 0.05);
-  --color-on-surface: #ffffff;
-  --color-outline: rgba(255, 255, 255, 0.15);
-  --color-outline-variant: rgba(255, 255, 255, 0.1);
-  --color-gold: #ffd700;
-  --color-gold-dim: #e9c400;
+/* Línea gráfica de la campaña Unimark 20 años: blanco arriba, franja azul rey con ondas cian/blancas */
+@theme static {
+  --color-paper: #ffffff;
+  --color-mist: #f2f5fa;
+  --color-navy: #1b2766;
+  --color-royal: #2b3b9e;
+  --color-royal-2: #3446b3;
+  --color-cyan: #29b6e8;
+  --color-cyan-ink: #0a76a8;
+  --color-silver: #c4ccd8;
+  --color-ink: #15204f;
+  --color-ink-soft: #4a5878;
+  --color-on-royal-soft: #cdd6f5;
+  --color-line: #dde3ee;
+  --color-danger: #c42b3a;
 
-  --font-display: "Barlow Condensed", sans-serif;
-  --font-body: "Hanken Grotesk", sans-serif;
-  --font-mono: "Space Grotesk", sans-serif;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: "Barlow Condensed", "Arial Narrow", sans-serif;
 
-  --radius-default: 4px;
-  --radius-lg: 8px;
-  --radius-xl: 16px;
-
-  --spacing-grid-margin: 24px;
-  --spacing-grid-gutter: 20px;
-  --spacing-section-gap-desktop: 80px;
-  --spacing-section-gap-mobile: 48px;
-  --spacing-container-max: 1400px;
-  --spacing-base: 8px;
+  /* Críticamente amortiguada: asienta sin rebote */
+  --ease-fluid: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@utility glass {
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+:root {
+  /* Alto de un dígito del odómetro: depende del ancho y del alto para que todo quepa sin scroll */
+  --wheel-h: clamp(46px, min(12vw, 10vh), 112px);
+  color-scheme: light;
 }
 
-@utility premium-glow {
-  box-shadow: 0 0 40px -10px rgba(0, 145, 202, 0.4);
+@utility container-x {
+  /* width: 100% evita que se encoja dentro de los contenedores flex en columna */
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 
-@utility winner-glow {
-  text-shadow: 0 0 15px rgba(255, 215, 0, 0.9), 0 0 40px rgba(255, 215, 0, 0.5), 0 0 80px rgba(255, 215, 0, 0.3);
-}
-
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(40px) scale(0.95);
+@layer components {
+  /* ---------- Cabecera ---------- */
+  .top-bar {
+    background: rgb(255 255 255 / 0.85);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border-bottom: 1px solid var(--color-line);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+
+  /* ---------- Título ---------- */
+  .hero-title {
+    margin: 0;
+    text-wrap: balance;
+    color: var(--color-royal);
+    font: 900 clamp(32px, min(6vw, 7.2vh), 80px) / 0.95 var(--font-display);
+    letter-spacing: -0.03em;
   }
+  .hero-slogan {
+    margin: 6px 0 0;
+    color: var(--color-navy);
+    font: 800 clamp(18px, min(2.4vw, 3.1vh), 30px) / 1.15 var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  .hero-rules {
+    margin: 6px 0 0;
+    max-width: 60ch;
+    color: var(--color-ink-soft);
+    font-size: clamp(14px, 2vh, 17px);
+  }
+  .hero-rules strong { color: var(--color-ink); font-weight: 700; }
+  .hero-logo {
+    width: auto;
+    max-width: 100%;
+    height: clamp(64px, min(11vw, 14vh), 150px);
+  }
+
+  /* ---------- Franja azul ---------- */
+  .band {
+    position: relative;
+    isolation: isolate;
+    background: var(--color-royal);
+    color: #fff;
+  }
+  .band::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 0 55%, var(--color-royal-2) 55% 100%);
+    opacity: 0.55;
+  }
+  .band-edge {
+    display: block;
+    width: 100%;
+    height: clamp(26px, 5.5vh, 76px);
+    margin-bottom: -1px;
+    background: var(--color-paper);
+  }
+  .band button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  /* ---------- Odómetro tipo podio ---------- */
+  .odo {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.55fr 1fr 1fr 1fr;
+    gap: clamp(6px, 1.2vw, 12px);
+    padding: clamp(10px, 1.8vw, 18px);
+    border-radius: 24px;
+    background: linear-gradient(180deg, #ffffff 0%, #eef2f8 100%);
+    box-shadow:
+      0 10px 0 var(--color-silver),
+      0 10px 0 1px rgb(21 32 79 / 0.08),
+      0 36px 60px -24px rgb(9 16 56 / 0.6);
+  }
+  /* Marcas de la línea de lectura, como la aguja de un tablero */
+  .odo::before,
+  .odo::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 12px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-cyan);
+    transform: translateY(-50%);
+  }
+  .odo::before { left: -6px; }
+  .odo::after { right: -6px; }
+
+  .wheel {
+    position: relative;
+    overflow: hidden;
+    height: calc(var(--wheel-h) * 1.7);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #d9dfe9 0%, #ffffff 50%, #d9dfe9 100%);
+    box-shadow: inset 0 0 0 1px rgb(21 32 79 / 0.08);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
+  }
+  .wheel::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: var(--wheel-h);
+    transform: translateY(-50%);
+    pointer-events: none;
+    border-block: 1px solid rgb(21 32 79 / 0.1);
+  }
+  .wheel .strip { will-change: transform; transition: filter 200ms linear; }
+  .wheel .digit {
+    height: var(--wheel-h);
+    display: grid;
+    place-items: center;
+    font: 800 calc(var(--wheel-h) * 0.8) / 1 var(--font-num);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-navy);
+    transition: color 300ms var(--ease-fluid);
+  }
+  .wheel.is-spinning .strip { filter: blur(1.2px); }
+  .wheel.is-idle .digit { color: #a8b2c6; }
+  .wheel.is-win { background: linear-gradient(180deg, #1d2a7a 0%, var(--color-royal-2) 50%, #1d2a7a 100%); }
+  .wheel.is-win .digit { color: #fff; text-shadow: 0 0 22px rgb(41 182 232 / 0.8); }
+
+  /* ---------- Botones ---------- */
+  .btn {
+    min-height: 56px;
+    padding: 0 28px;
+    border-radius: 14px;
+    border: 2px solid transparent;
+    font: 800 18px / 1 var(--font-display);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      transform 100ms ease-out,
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { cursor: not-allowed; }
+  .btn-primary {
+    flex: 1 1 280px;
+    min-height: clamp(52px, 7vh, 64px);
+    font-size: 20px;
+    background: var(--color-cyan);
+    color: var(--color-navy);
+    box-shadow: 0 16px 36px -16px rgb(41 182 232 / 0.9), inset 0 -3px 0 rgb(10 118 168 / 0.35);
+  }
+  .btn-primary:hover:not(:disabled) { background: #48c3ef; }
+  .btn-primary:disabled { background: rgb(255 255 255 / 0.14); color: var(--color-on-royal-soft); box-shadow: none; }
+  .btn-ghost { background: transparent; border-color: rgb(255 255 255 / 0.55); color: #fff; }
+  .btn-ghost:hover:not(:disabled) { background: rgb(255 255 255 / 0.1); border-color: #fff; }
+  .btn-ghost:disabled { color: rgb(255 255 255 / 0.4); border-color: rgb(255 255 255 / 0.2); }
+  .btn-royal { background: var(--color-royal); color: #fff; }
+  .btn-royal:hover:not(:disabled) { background: var(--color-royal-2); }
+  .btn-line { background: var(--color-paper); color: var(--color-ink); border-color: var(--color-line); }
+  .btn-line:hover:not(:disabled) { background: var(--color-mist); }
+  .btn-danger { background: var(--color-danger); color: #fff; }
+  .btn-sm { min-height: 48px; font-size: 15px; padding: 0 20px; }
+
+  .draw-status.is-error { color: #fff; font-weight: 600; }
+  .draw-status.is-error::before { content: "⚠"; margin-right: 8px; color: #ffd0d4; }
+
+  .confirm-box .btn-ghost { border-color: var(--color-line); color: var(--color-ink); }
+  .confirm-box .btn-ghost:hover { background: var(--color-mist); border-color: var(--color-silver); }
+  .confirm-box button:focus-visible,
+  .winner-banner button:focus-visible,
+  .board-panel button:focus-visible { outline-color: var(--color-royal); }
+
+  /* ---------- Etiqueta permanente del ganador ---------- */
+  .winner-banner {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    gap: 14px 28px;
+    align-items: center;
+    padding: clamp(8px, 1.2vh, 14px) clamp(14px, 2vw, 22px);
+    border-radius: 20px;
+    color: var(--color-ink);
+    background: linear-gradient(100deg, #ffffff 0%, #e6f6fd 100%);
+    box-shadow: 0 0 0 3px var(--color-cyan), 0 24px 50px -18px rgb(41 182 232 / 0.85);
+    animation: banner-in 600ms var(--ease-fluid) both;
+  }
+  .wb-icon {
+    width: clamp(48px, 7vh, 60px);
+    height: clamp(48px, 7vh, 60px);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--color-royal);
+    color: var(--color-cyan);
+    box-shadow: 0 0 0 4px rgb(41 182 232 / 0.25);
+  }
+  .wb-num {
+    display: block;
+    color: var(--color-royal);
+    font: 800 clamp(30px, 5vh, 46px) / 1 var(--font-num);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+  }
+  .wb-data dd:not([id$="Codigo"]) { font-size: clamp(15px, 2.2vh, 19px); }
+  /* Nombre y dirección pueden ser largos: máximo dos líneas en la etiqueta (completos en el anuncio) */
+  .wb-clamp,
+  .wb-address {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .wb-address { font-size: clamp(13px, 1.9vh, 16px) !important; }
+  @media (max-width: 900px) {
+    .winner-banner { grid-template-columns: auto minmax(0, 1fr); }
+    .wb-body,
+    .winner-banner .btn { grid-column: 1 / -1; }
+  }
+
+  /* ---------- Tablero ---------- */
+  .board-panel { box-shadow: 0 30px 60px -30px rgb(9 16 56 / 0.6); }
+  .board-row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: center;
+    padding: clamp(6px, 1.1vh, 12px) 12px;
+    border-radius: 14px;
+    border: 1px solid var(--color-line);
+    background: var(--color-mist);
+    transition: border-color 300ms ease, background-color 300ms ease;
+  }
+  .row-step {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    color: var(--color-ink-soft);
+    font: 800 18px / 1 var(--font-num);
+  }
+  .row-label { display: block; color: var(--color-ink-soft); font-size: 14px; font-weight: 600; }
+  .row-num {
+    display: block;
+    font: 800 clamp(24px, 3.6vh, 32px) / 1.05 var(--font-num);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: #b3bccd;
+  }
+  .row-state { font-size: 12px; font-weight: 700; color: var(--color-ink-soft); text-transform: uppercase; letter-spacing: 0.1em; }
+  .board-row.is-current { border-color: var(--color-royal); background: var(--color-paper); box-shadow: 0 0 0 1px var(--color-royal); }
+  .board-row.is-current .row-step { background: var(--color-royal); color: #fff; border-color: var(--color-royal); }
+  .board-row.is-done .row-num {
+    color: var(--color-ink);
+    text-decoration: line-through;
+    text-decoration-color: var(--color-cyan);
+    text-decoration-thickness: 3px;
+  }
+  .board-row.is-done .row-step { color: var(--color-ink); }
+  .board-row.is-win { border-color: var(--color-royal); background: var(--color-royal); }
+  .board-row.is-win .row-label,
+  .board-row.is-win .row-state { color: var(--color-on-royal-soft); }
+  .board-row.is-win .row-num { color: #fff; text-decoration: none; }
+  .board-row.is-win .row-step { background: var(--color-cyan); color: var(--color-navy); border-color: var(--color-cyan); }
+  .board-row.is-new { animation: row-in 600ms var(--ease-fluid); }
+  @media (max-width: 520px) {
+    .board-row { grid-template-columns: 36px minmax(0, 1fr); }
+    .row-step { width: 36px; height: 36px; }
+    .row-state { display: none; }
+  }
+
+  /* ---------- Pie ---------- */
+  .foot-links li + li { border-left: 1px solid rgb(255 255 255 / 0.35); margin-left: 16px; padding-left: 16px; }
+  @media (max-width: 520px) {
+    .foot-links { flex-direction: column; }
+    .foot-links li + li { border-left: 0; margin-left: 0; padding-left: 0; }
+  }
+
+  /* ---------- Anuncio del ganador (<dialog>) ---------- */
+  .winner-dialog {
+    /* El reset de Tailwind quita el margin:auto con el que el navegador centra el modal */
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    width: min(580px, calc(100% - 32px));
+    max-width: none;
+    overflow: visible;
+  }
+  .winner-dialog::backdrop { background: rgb(15 24 74 / 0.78); backdrop-filter: blur(6px); }
+  .sheet {
+    position: relative;
+    z-index: 2; /* el confeti pasa por detrás: el nombre del ganador siempre se lee */
+    overflow: hidden;
+    background: var(--color-paper);
+    border-radius: 26px;
+    padding: clamp(24px, 5vw, 40px);
+    text-align: center;
+    box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.6);
+    animation: sheet-in 320ms var(--ease-fluid) both;
+  }
+  .sheet.is-closing { animation: sheet-out 220ms ease-in both; }
+  .sheet::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 10px;
+    background: linear-gradient(90deg, var(--color-royal), var(--color-cyan));
+  }
+  .win-num {
+    margin: 18px 0 22px;
+    padding: 14px 0;
+    border-radius: 18px;
+    background-color: var(--color-royal);
+    color: #fff;
+    font: 800 clamp(64px, 16vw, 112px) / 1 var(--font-num);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+    text-shadow: 0 0 28px rgb(41 182 232 / 0.75);
+    background-image: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+    background-size: 250% 100%;
+    background-repeat: no-repeat;
+    animation: shine 2.4s ease-in-out infinite;
+  }
+  .spinner {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 3px solid var(--color-line);
+    border-top-color: var(--color-cyan);
+    animation: spin 800ms linear infinite;
+  }
+  .confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 }
 
-@utility animate-fade-in-up {
-  animation: fade-in-up 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+@keyframes banner-in { from { opacity: 0; transform: translateY(-12px) scale(0.98); } }
+@keyframes row-in { from { background-color: #d8f1fb; } }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
+@keyframes sheet-out { to { opacity: 0; transform: translateY(16px) scale(0.97); } }
+@keyframes shine { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+@keyframes fade-only { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .win-num,
+  .winner-banner,
+  .board-row.is-new { animation: none; }
+  .sheet,
+  .sheet.is-closing { animation-name: fade-only; }
+  .wheel.is-spinning .strip { filter: none; }
+  .btn:active:not(:disabled) { transform: none; }
 }
 
-@utility bg-overlay {
-  background: linear-gradient(to right, rgba(5, 10, 15, 0.9) 0%, rgba(5, 10, 15, 0.5) 50%, rgba(5, 10, 15, 0.9) 100%),
-              linear-gradient(to bottom, rgba(5, 10, 15, 0.7) 0%, rgba(5, 10, 15, 0.3) 100%);
+@media (prefers-reduced-transparency: reduce) {
+  .top-bar { background: var(--color-paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .winner-dialog::backdrop { background: rgb(15 24 74 / 0.96); backdrop-filter: none; }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-line: #8b97ae;
+    --color-ink-soft: #2c3756;
+    --color-on-royal-soft: #ffffff;
+  }
 }

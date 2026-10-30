@@ -1,0 +1,21 @@
+---
+import { PREMIO, PREMIO_CORTO, LEMA, EMPRESA, ANIVERSARIO } from "../config/sorteo";
+---
+
+<div class="container-x flex flex-wrap items-center justify-between gap-x-10 gap-y-2.5 pt-[clamp(10px,2.2vh,26px)]">
+  <div class="flex-[1_1_520px] min-w-0">
+    <h1 id="titulo" class="hero-title">{PREMIO}</h1>
+    <p class="hero-slogan">{LEMA}</p>
+    <p class="hero-rules">
+      Tres giros. Los dos primeros números <strong>quedan eliminados</strong>; el tercero <strong>gana el {PREMIO_CORTO}</strong>.
+    </p>
+  </div>
+  <img
+    class="hero-logo max-sm:order-first max-sm:!h-[60px]"
+    src="/logo-unimark-20.webp"
+    alt={`${EMPRESA}, ${ANIVERSARIO}. Supliendo salud`}
+    width="1200"
+    height="364"
+    decoding="async"
+  />
+</div>

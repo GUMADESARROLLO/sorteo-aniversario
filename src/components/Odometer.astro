@@ -1,0 +1,15 @@
+---
+import DrumReel from "./DrumReel.astro";
+
+// Serie (01–60), centena, decena y unidad
+const reels = [
+  { name: "serie", min: 1, max: 60 },
+  { name: "centena", min: 0, max: 9 },
+  { name: "decena", min: 0, max: 9 },
+  { name: "unidad", min: 0, max: 9 },
+];
+---
+
+<div class="odo" role="group" aria-label="Número sorteado">
+  {reels.map((r) => <DrumReel name={r.name} min={r.min} max={r.max} />)}
+</div>
