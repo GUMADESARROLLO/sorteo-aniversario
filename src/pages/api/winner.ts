@@ -1,62 +1,25 @@
 import type { APIRoute } from "astro";
-import sql from "mssql";
+import { buscarGanador } from "../../lib/db";
+import { NUMERO_REGEX, fueSorteado, json } from "../../lib/sorteo";
 
 export const prerender = false;
 
-export const GET: APIRoute = async ({ request }) => {
-  const url = new URL(request.url);
+export const GET: APIRoute = async ({ url }) => {
   const numero = url.searchParams.get("numero");
 
-  if (!numero) {
-    return new Response(JSON.stringify({ error: "Falta parametro numero" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+  if (!numero || !NUMERO_REGEX.test(numero)) {
+    return json({ error: "Parametro numero invalido" }, 400);
   }
 
-  const config = {
-    user: import.meta.env.DB_SQL_USERNAME,
-    password: import.meta.env.DB_SQL_PASSWORD,
-    server: import.meta.env.DB_SQL_HOST,
-    database: import.meta.env.DB_SQL_DATABASE,
-    options: {
-      encrypt: false,
-      trustServerCertificate: true,
-    },
-  };
+  // Solo se consultan numeros generados por el servidor (evita enumerar la tabla)
+  if (!fueSorteado(numero)) {
+    return json({ error: "Numero no sorteado" }, 403);
+  }
 
   try {
-    await sql.connect(config);
-    const result = await sql.query`
-      SELECT CLIENTE, FACTURA
-      FROM PRODUCCION.dbo.NUMEROS_RIFA
-      WHERE NUMERO = ${numero}
-    `;
-    await sql.close();
-
-    if (result.recordset.length === 0) {
-      return new Response(
-        JSON.stringify({ cliente: null, factura: null }),
-        {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        }
-      );
-    }
-
-    const row = result.recordset[0];
-    return new Response(
-      JSON.stringify({ cliente: row.CLIENTE, factura: row.FACTURA }),
-      {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+    return json(await buscarGanador(numero));
   } catch (err) {
     console.error("DB error:", err);
-    return new Response(JSON.stringify({ error: "Error de base de datos" }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+    return json({ error: "Error de base de datos" }, 500);
   }
 };
