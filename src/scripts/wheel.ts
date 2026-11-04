@@ -23,12 +23,13 @@ export class Wheel {
     this.n = strip.children.length / 3;
     this.min = Number(el.dataset.min ?? 0);
     this.measure();
-    this.render();
   }
 
+  /** Vuelve a medir (cambio de tamaño o fuentes cargadas) y redibuja en la misma posición. */
   measure() {
     this.itemH = (this.strip.firstElementChild as HTMLElement).getBoundingClientRect().height;
     this.viewH = this.el.clientHeight;
+    this.render();
   }
 
   private render() {

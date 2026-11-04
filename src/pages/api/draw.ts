@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
-import { consumirCupo, json, sortear } from "../../lib/sorteo";
+import { consumirCupo, desglosar, json } from "../../lib/sorteo";
+import { SinAcciones, SorteoFinalizado, sortearAccion } from "../../lib/db";
 
 export const prerender = false;
 
@@ -17,7 +18,7 @@ function mismoOrigen(request: Request): boolean {
   }
 }
 
-export const POST: APIRoute = ({ request, clientAddress }) => {
+export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!mismoOrigen(request)) {
     return json({ error: "Origen no permitido" }, 403);
   }
@@ -26,15 +27,21 @@ export const POST: APIRoute = ({ request, clientAddress }) => {
     return json({ error: "Demasiados sorteos, espere un momento" }, 429, { "Retry-After": "60" });
   }
 
+  let ip = "desconocida";
   try {
-    const sorteo = sortear();
-    let ip = "desconocida";
-    try {
-      ip = clientAddress;
-    } catch {}
-    console.info(`[SORTEO] ${new Date().toISOString()} numero=${sorteo.numero} ip=${ip}`);
-    return json(sorteo);
+    ip = clientAddress;
+  } catch {}
+
+  try {
+    // Se elige una acción real de NUMEROS_RIFA y queda registrada en SORTEO_RESULTADOS
+    const { numero, intento, total, posicion } = await sortearAccion(ip);
+    console.info(
+      `[SORTEO] ${new Date().toISOString()} intento=${intento} numero=${numero} posicion=${posicion} de ${total} ip=${ip}`,
+    );
+    return json({ ...desglosar(numero), intento, participantes: total });
   } catch (err) {
+    if (err instanceof SorteoFinalizado) return json({ error: "El sorteo ya finalizó", codigo: "finalizado" }, 409);
+    if (err instanceof SinAcciones) return json({ error: "No quedan acciones disponibles", codigo: "sin_acciones" }, 409);
     console.error("Error al generar sorteo:", err);
     return json({ error: "Error al generar el sorteo" }, 500);
   }

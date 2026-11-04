@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
-import { buscarGanador } from "../../lib/db";
-import { NUMERO_REGEX, fueSorteado, json } from "../../lib/sorteo";
+import { buscarGanador, esGanadorRegistrado } from "../../lib/db";
+import { NUMERO_REGEX, json } from "../../lib/sorteo";
 
 export const prerender = false;
 
@@ -11,12 +11,11 @@ export const GET: APIRoute = async ({ url }) => {
     return json({ error: "Parametro numero invalido" }, 400);
   }
 
-  // Solo se consultan numeros generados por el servidor (evita enumerar la tabla)
-  if (!fueSorteado(numero)) {
-    return json({ error: "Numero no sorteado" }, 403);
-  }
-
   try {
+    // Solo se revelan los datos del ganador registrado (evita enumerar clientes)
+    if (!(await esGanadorRegistrado(numero))) {
+      return json({ error: "Numero no premiado" }, 403);
+    }
     return json(await buscarGanador(numero));
   } catch (err) {
     console.error("DB error:", err);

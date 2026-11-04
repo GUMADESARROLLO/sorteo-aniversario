@@ -1,5 +1,5 @@
 import { Wheel } from "./wheel";
-import { DrawError, fetchDraw, fetchWinner, type DrawResult } from "./api";
+import { DrawError, fetchDraw, fetchEstado, fetchWinner, type DrawResult } from "./api";
 import { createCelebration } from "./celebration";
 
 const MIN_SPIN_MS = 1500;
@@ -16,13 +16,10 @@ function byId<T extends HTMLElement = HTMLElement>(id: string): T {
 }
 
 const spinBtn = byId<HTMLButtonElement>("spinBtn");
-const resetBtn = byId<HTMLButtonElement>("resetBtn");
 const statusEl = byId("drawStatus");
-const confirmBox = byId("confirmBox");
-const confirmText = byId("confirmText");
-const confirmYes = byId<HTMLButtonElement>("confirmYes");
-const confirmNo = byId<HTMLButtonElement>("confirmNo");
+const participantesEl = byId("participantes");
 const banner = byId("winnerBanner");
+const reopenBtn = byId<HTMLButtonElement>("reopenBtn");
 const dialog = byId<HTMLDialogElement>("winnerDialog");
 const sheet = byId("winnerSheet");
 const retryBtn = byId<HTMLButtonElement>("retryBtn");
@@ -32,9 +29,9 @@ const celebration = createCelebration(byId<HTMLCanvasElement>("confetti"), reduc
 const wheels = Array.from(document.querySelectorAll<HTMLElement>("[data-wheel]")).map(
   (el, i) => new Wheel(el, WHEEL_SPEEDS[i], reduce),
 );
-const remeasure = () => wheels.forEach((w) => { w.measure(); w.reset(); });
-window.addEventListener("resize", () => wheels.forEach((w) => w.measure()));
-document.fonts?.ready.then(() => { if (!results.length && !busy) remeasure(); });
+const remeasure = () => wheels.forEach((w) => w.measure());
+window.addEventListener("resize", remeasure);
+document.fonts?.ready.then(remeasure);
 
 // rows[i] corresponde al intento i+1 (el tablero los muestra con el ganador arriba)
 const rows = [1, 2, 3].map((a) => {
@@ -43,28 +40,38 @@ const rows = [1, 2, 3].map((a) => {
   return row;
 });
 
+// La rifa se realiza una sola vez: el servidor registra cada intento y decide cuál sigue
 let attempt = 1;
-let results: string[] = [];
+const results: (string | undefined)[] = [];
 let busy = false;
+let loading = true;
 let finalNumber: string | null = null;
-// Cada giro/consulta pertenece a una generación; reiniciar la incrementa y descarta lo pendiente
-let spinGen = 0;
 let lookupGen = 0;
-let drawCtrl: AbortController | null = null;
 let lookupCtrl: AbortController | null = null;
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const digits = (numero: string) => [Number(numero.slice(0, 2)), Number(numero[2]), Number(numero[3]), Number(numero[4])];
 
 function setStatus(text: string, error = false) {
   statusEl.textContent = text;
   statusEl.classList.toggle("is-error", error);
 }
 
+function setParticipantes(n: number) {
+  participantesEl.textContent = `Participan ${n.toLocaleString("es-NI")} ${n === 1 ? "acción" : "acciones"}`;
+  participantesEl.hidden = false;
+}
+
 function updateUI() {
-  spinBtn.disabled = busy || attempt > 3;
-  spinBtn.setAttribute("aria-busy", String(busy));
-  spinBtn.textContent = busy ? "Sorteando…" : attempt > 3 ? "Sorteo finalizado" : `Girar · intento ${attempt} de 3`;
-  resetBtn.disabled = busy;
+  spinBtn.disabled = loading || busy || attempt > 3;
+  spinBtn.setAttribute("aria-busy", String(busy || loading));
+  spinBtn.textContent = loading
+    ? "Cargando…"
+    : busy
+      ? "Sorteando…"
+      : attempt > 3
+        ? "Sorteo finalizado"
+        : `Girar · intento ${attempt} de 3`;
   rows.forEach((row, i) => {
     const n = results[i];
     row.classList.toggle("is-done", !!n && i < 2);
@@ -77,48 +84,83 @@ function updateUI() {
   });
 }
 
+// ---------- Estado inicial (también restaura la pantalla si se recarga la página) ----------
+
+async function restore() {
+  loading = true;
+  updateUI();
+  try {
+    const estado = await fetchEstado();
+    setParticipantes(estado.participantes);
+    results.length = 0;
+    for (const r of estado.resultados) results[r.intento - 1] = r.numero;
+    attempt = estado.resultados.reduce((max, r) => Math.max(max, r.intento), 0) + 1;
+
+    const ultimo = estado.resultados.at(-1);
+    if (ultimo) await Promise.all(wheels.map((w, i) => w.stopAt(digits(ultimo.numero)[i])));
+
+    if (estado.ganador) {
+      wheels.forEach((w) => w.setWin(true));
+      finalNumber = estado.ganador;
+      byId("winNum").textContent = byId("wbNum").textContent = estado.ganador;
+      banner.hidden = false;
+      setStatus(`Sorteo finalizado. Número ganador: ${estado.ganador}.`);
+      runLookup();
+    } else if (ultimo) {
+      setStatus(`Sorteo en curso: intento ${ultimo.intento} de 3 registrado. Continúe con el intento ${attempt}.`);
+    } else {
+      setStatus("Listo para el intento 1 de 3.");
+    }
+  } catch {
+    setStatus("No se pudo cargar el estado del sorteo desde la base de datos. Recargue la página para reintentar.", true);
+  } finally {
+    loading = false;
+    updateUI();
+  }
+}
+
 // ---------- Giro ----------
 
 async function spin() {
-  if (busy || attempt > 3) return;
+  if (loading || busy || attempt > 3) return;
   busy = true;
-  const gen = ++spinGen;
-  const current = attempt;
-  confirmBox.hidden = true;
-  setStatus(`Girando el intento ${current} de 3…`);
+  setStatus(`Girando el intento ${attempt} de 3…`);
   updateUI();
 
   // Respuesta inmediata: los rodillos giran mientras el servidor sortea
   wheels.forEach((w) => w.spin());
-  drawCtrl?.abort();
   const ctrl = new AbortController();
-  drawCtrl = ctrl;
 
   let res: DrawResult;
   try {
     [res] = await Promise.all([fetchDraw(ctrl.signal), wait(reduce.matches ? 600 : MIN_SPIN_MS)]);
   } catch (err) {
-    if (gen !== spinGen || ctrl.signal.aborted) return;
-    wheels.forEach((w) => w.reset());
+    // Los rodillos vuelven al último número registrado (o al reposo si aún no hay ninguno)
+    const previo = results[attempt - 2];
+    wheels.forEach((w, i) => (previo ? w.stopAt(digits(previo)[i]) : w.reset()));
     busy = false;
+    if (err instanceof DrawError && err.finalizado) {
+      // Otra pestaña o equipo completó la rifa: se muestra lo registrado en el servidor
+      await restore();
+      setStatus(err.message, true);
+      return;
+    }
     updateUI();
     const msg = err instanceof DrawError ? err.message : "No se pudo completar el sorteo.";
-    setStatus(`${msg} El intento ${current} sigue disponible; pulse Girar para reintentar.`, true);
+    setStatus(`${msg} El intento ${attempt} sigue disponible; pulse Girar para reintentar.`, true);
     return;
   }
-  if (gen !== spinGen) return;
 
-  const targets = [Number(res.serie), res.centena, res.decena, res.unidad];
+  const current = res.intento;
+  const targets = digits(res.numero);
   await Promise.all(
-    wheels.map((w, i) =>
-      wait(reduce.matches ? i * 120 : i * STOP_STAGGER_MS).then(() => (gen === spinGen ? w.stopAt(targets[i]) : undefined)),
-    ),
+    wheels.map((w, i) => wait(reduce.matches ? i * 120 : i * STOP_STAGGER_MS).then(() => w.stopAt(targets[i]))),
   );
-  if (gen !== spinGen) return;
 
   const isFinal = current === 3;
   if (isFinal) wheels.forEach((w) => w.setWin(true));
-  results.push(res.numero);
+  if (current === 1) setParticipantes(res.participantes);
+  results[current - 1] = res.numero;
   const row = rows[current - 1];
   row.classList.remove("is-new");
   void row.offsetWidth; // reinicia la animación de la fila
@@ -131,7 +173,7 @@ async function spin() {
   if (isFinal) {
     finalNumber = res.numero;
     await wait(reduce.matches ? 200 : 700);
-    if (gen === spinGen) openWinner(res.numero);
+    openWinner(res.numero);
   }
 }
 
@@ -203,7 +245,7 @@ function closeWinner() {
     if (!dialog.open) return;
     dialog.close();
     sheet.classList.remove("is-closing");
-    (spinBtn.disabled ? resetBtn : spinBtn).focus();
+    (spinBtn.disabled ? reopenBtn : spinBtn).focus();
   };
   if (reduce.matches) return done();
   sheet.classList.add("is-closing");
@@ -211,48 +253,10 @@ function closeWinner() {
   setTimeout(done, 400);
 }
 
-// ---------- Reiniciar ----------
-
-function doReset() {
-  spinGen++;
-  lookupGen++;
-  drawCtrl?.abort();
-  lookupCtrl?.abort();
-  celebration.stop();
-  if (dialog.open) dialog.close();
-  busy = false;
-  attempt = 1;
-  results = [];
-  finalNumber = null;
-  wheels.forEach((w) => w.reset());
-  confirmBox.hidden = true;
-  banner.hidden = true;
-  showState("loading");
-  setStatus("Sorteo reiniciado. Listo para el intento 1 de 3.");
-  updateUI();
-  spinBtn.focus();
-}
-
-resetBtn.addEventListener("click", () => {
-  if (busy) return;
-  if (!results.length) return doReset();
-  confirmText.textContent =
-    results.length === 1
-      ? "¿Borrar el número sorteado? No se puede deshacer."
-      : `¿Borrar los ${results.length} números sorteados? No se puede deshacer.`;
-  confirmBox.hidden = false;
-  confirmNo.focus();
-});
-confirmYes.addEventListener("click", doReset);
-confirmNo.addEventListener("click", () => {
-  confirmBox.hidden = true;
-  resetBtn.focus();
-});
-
 spinBtn.addEventListener("click", spin);
 closeBtn.addEventListener("click", closeWinner);
 retryBtn.addEventListener("click", runLookup);
-byId("reopenBtn").addEventListener("click", showDialog);
+reopenBtn.addEventListener("click", showDialog);
 dialog.addEventListener("cancel", (e) => {
   e.preventDefault();
   closeWinner();
@@ -261,4 +265,4 @@ dialog.addEventListener("click", (e) => {
   if (e.target === dialog) closeWinner();
 });
 
-updateUI();
+restore();

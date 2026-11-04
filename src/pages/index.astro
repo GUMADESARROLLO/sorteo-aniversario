@@ -26,12 +26,15 @@ import WinnerModal from "../components/WinnerModal.astro";
         <WinnerBanner />
 
         <section aria-labelledby="accionesTitulo">
-          <h2
-            id="accionesTitulo"
-            class="m-0 mb-[clamp(10px,1.8vh,18px)] font-display font-extrabold text-white text-[clamp(20px,3.2vh,30px)] leading-tight tracking-[-0.01em]"
-          >
-            Acciones Generadas
-          </h2>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-[clamp(10px,1.8vh,18px)]">
+            <h2
+              id="accionesTitulo"
+              class="m-0 font-display font-extrabold text-white text-[clamp(20px,3.2vh,30px)] leading-tight tracking-[-0.01em]"
+            >
+              Acciones Generadas
+            </h2>
+            <p id="participantes" class="m-0 text-on-royal-soft font-semibold text-[clamp(14px,2vh,17px)] tabular-nums" hidden></p>
+          </div>
           <Odometer />
           <DrawControls />
         </section>

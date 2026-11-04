@@ -193,22 +193,15 @@
   }
   .btn-primary:hover:not(:disabled) { background: #48c3ef; }
   .btn-primary:disabled { background: rgb(255 255 255 / 0.14); color: var(--color-on-royal-soft); box-shadow: none; }
-  .btn-ghost { background: transparent; border-color: rgb(255 255 255 / 0.55); color: #fff; }
-  .btn-ghost:hover:not(:disabled) { background: rgb(255 255 255 / 0.1); border-color: #fff; }
-  .btn-ghost:disabled { color: rgb(255 255 255 / 0.4); border-color: rgb(255 255 255 / 0.2); }
   .btn-royal { background: var(--color-royal); color: #fff; }
   .btn-royal:hover:not(:disabled) { background: var(--color-royal-2); }
   .btn-line { background: var(--color-paper); color: var(--color-ink); border-color: var(--color-line); }
   .btn-line:hover:not(:disabled) { background: var(--color-mist); }
-  .btn-danger { background: var(--color-danger); color: #fff; }
   .btn-sm { min-height: 48px; font-size: 15px; padding: 0 20px; }
 
   .draw-status.is-error { color: #fff; font-weight: 600; }
   .draw-status.is-error::before { content: "⚠"; margin-right: 8px; color: #ffd0d4; }
 
-  .confirm-box .btn-ghost { border-color: var(--color-line); color: var(--color-ink); }
-  .confirm-box .btn-ghost:hover { background: var(--color-mist); border-color: var(--color-silver); }
-  .confirm-box button:focus-visible,
   .winner-banner button:focus-visible,
   .board-panel button:focus-visible { outline-color: var(--color-royal); }
 
